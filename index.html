@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SCADA Test Panel</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    h2 { margin-top: 30px; }
+    .tag-box { display: flex; gap: 40px; flex-wrap: wrap; }
+    .tag { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 300px; }
+    canvas { width: 100%; height: 200px; }
+    .value { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>SCADA WebApp — Тестовая панель</h1>
+
+  <div class="tag-box">
+    <div class="tag">
+      <div class="value" id="val1">-</div>
+      <canvas id="chart1"></canvas>
+    </div>
+    <div class="tag">
+      <div class="value" id="val2">-</div>
+      <canvas id="chart2"></canvas>
+    </div>
+    <div class="tag">
+      <div class="value" id="val3">-</div>
+      <canvas id="chart3"></canvas>
+    </div>
+    <div class="tag">
+      <div class="value" id="val4">-</div>
+      <canvas id="chart4"></canvas>
+    </div>
+  </div>
+
+  <script>
+    function createChart(ctx, label) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ label, data: [], borderWidth: 2, fill: false }] },
+        options: { scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    const charts = [
+      createChart(document.getElementById('chart1'), 'Давление'),
+      createChart(document.getElementById('chart2'), 'Температура'),
+      createChart(document.getElementById('chart3'), 'Уровень'),
+      createChart(document.getElementById('chart4'), 'Расход')
+    ];
+
+    function updateCharts() {
+      const now = new Date().toLocaleTimeString();
+      const values = [
+        (Math.random()*10+5).toFixed(2),   // давление
+        (Math.random()*100).toFixed(1),    // температура
+        (Math.random()*5).toFixed(2),      // уровень
+        (Math.random()*50).toFixed(1)      // расход
+      ];
+
+      values.forEach((val, i) => {
+        charts[i].data.labels.push(now);
+        charts[i].data.datasets[0].data.push(val);
+        if (charts[i].data.labels.length > 10) {
+          charts[i].data.labels.shift();
+          charts[i].data.datasets[0].data.shift();
+        }
+        charts[i].update();
+        document.getElementById(`val${i+1}`).innerText = `Текущ: ${val}`;
+      });
+    }
+
+    setInterval(updateCharts, 2000);
+  </script>
+</body>
+</html>
